@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💘</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  height: 100vh;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle at top, #ffb6c1, #ff4d6d);
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255,255,255,0.25);
+  padding: 40px 60px;
+  border-radius: 25px;
+  text-align: center;
+  backdrop-filter: blur(12px);
+}
+
+.question {
+  color: white;
+  font-size: 3rem;
+  animation: glow 2s infinite;
+}
+
+.sub {
+  margin-top: 15px;
+  color: white;
+  font-size: 1.5rem;
+  display: none;
+}
+
+@keyframes glow {
+  0% { text-shadow: 0 0 10px #fff; }
+  50% { text-shadow: 0 0 25px #ff004c; }
+  100% { text-shadow: 0 0 10px #fff; }
+}
+
+.buttons {
+  margin-top: 30px;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+
+button {
+  padding: 15px 35px;
+  font-size: 1.4rem;
+  border: none;
+  border-radius: 40px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+#yes {
+  background: #ff004c;
+  color: white;
+}
+
+#no {
+  background: white;
+  color: #ff004c;
+  position: relative;
+}
+
+button:hover {
+  transform: scale(1.15);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="card">
+  <h1 class="question">Wanna be my Valentine? 💕</h1>
+  <p class="sub">You just made my day 💖</p>
+  <div class="buttons">
+    <button id="yes">YES 💘</button>
+    <button id="no">NO 🙈</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let hearts = [];
+
+class Heart {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.size = Math.random() * 15 + 10;
+    this.speed = Math.random() * 1.5 + 0.5;
+  }
+
+  draw() {
+    ctx.fillStyle = "rgba(255,0,90,0.7)";
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y);
+    ctx.bezierCurveTo(
+      this.x - this.size, this.y - this.size,
+      this.x - this.size * 1.5, this.y + this.size / 2,
+      this.x, this.y + this.size
+    );
+    ctx.bezierCurveTo(
+      this.x + this.size * 1.5, this.y + this.size / 2,
+      this.x + this.size, this.y - this.size,
+      this.x, this.y
+    );
+    ctx.fill();
+  }
+
+  update() {
+    this.y -= this.speed;
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  hearts.forEach((h, i) => {
+    h.draw();
+    h.update();
+    if (h.y < -50) hearts.splice(i, 1);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+setInterval(() => {
+  hearts.push(new Heart(Math.random() * canvas.width, canvas.height + 20));
+}, 150);
+
+document.addEventListener("click", e => {
+  for (let i = 0; i < 8; i++) {
+    hearts.push(new Heart(e.clientX, e.clientY));
+  }
+});
+
+const yes = document.getElementById("yes");
+const no = document.getElementById("no");
+const sub = document.querySelector(".sub");
+const question = document.querySelector(".question");
+
+no.addEventListener("mouseover", () => {
+  no.style.position = "absolute";
+  no.style.left = Math.random() * (window.innerWidth - 120) + "px";
+  no.style.top = Math.random() * (window.innerHeight - 60) + "px";
+});
+
+yes.addEventListener("click", () => {
+  question.innerText = "YAAAY 💖";
+  sub.style.display = "block";
+  no.style.display = "none";
+  for (let i = 0; i < 40; i++) {
+    hearts.push(new Heart(Math.random() * canvas.width, canvas.height));
+  }
+});
+</script>
+
+</body>
+</html>
